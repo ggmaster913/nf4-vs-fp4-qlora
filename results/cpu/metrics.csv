@@ -1,0 +1,3 @@
+quant_type,initial_validation_loss,validation_loss,validation_perplexity,peak_cuda_allocated_mib,peak_cuda_reserved_mib,packed_weights_mib,quantized_linear_layers,trainable_parameters,training_seconds
+nf4,5.057900468508403,4.430466373761495,83.97056945002981,,,9.0,24,393216,13.42880120803602
+fp4,5.1885804533958435,4.549238969882329,94.5604175991147,,,9.0,24,393216,12.047989457962103
