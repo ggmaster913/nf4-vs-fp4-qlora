@@ -2,7 +2,7 @@
 
 Проект № 19 для защиты по ПП. Проверяем, влияет ли способ представления 4-битных весов на качество предсказания следующего токена и пиковый расход видеопамяти.
 
-- [Презентация PowerPoint](presentation/nf4-vs-fp4-qlora.pptx), [PDF](presentation/nf4-vs-fp4-qlora.pdf) и [текст выступления](presentation/tekst-vystupleniya.md).
+- [Презентация PowerPoint](presentation/nf4-vs-fp4-qlora.pptx) и [PDF](presentation/nf4-vs-fp4-qlora.pdf).
 - [Ноутбук](nf4_vs_fp4.ipynb) с задачами, кодом, таблицей и выводами. [Открыть в Colab](https://colab.research.google.com/github/ggmaster913/nf4-vs-fp4-qlora/blob/main/nf4_vs_fp4.ipynb).
 - [Код эксперимента](experiment.py), [сырые результаты JSON](results/cpu/metrics.json) и [таблица CSV](results/cpu/metrics.csv).
 
