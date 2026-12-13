@@ -2,7 +2,7 @@
 
 Проект № 19 для защиты по ПП. Проверяем, влияет ли способ представления 4-битных весов на качество предсказания следующего токена и пиковый расход видеопамяти.
 
-- [Презентация PowerPoint](presentation/nf4-vs-fp4-qlora.pptx) и [версия для просмотра](presentation/nf4-vs-fp4-qlora.pdf).
+- [Презентация PowerPoint](presentation/nf4-vs-fp4-qlora.pptx), [PDF](presentation/nf4-vs-fp4-qlora.pdf) и [текст выступления](presentation/tekst-vystupleniya.md).
 - [Ноутбук](nf4_vs_fp4.ipynb) с задачами, кодом, таблицей и выводами. [Открыть в Colab](https://colab.research.google.com/github/ggmaster913/nf4-vs-fp4-qlora/blob/main/nf4_vs_fp4.ipynb).
 - [Код эксперимента](experiment.py), [сырые результаты JSON](results/cpu/metrics.json) и [таблица CSV](results/cpu/metrics.csv).
 
@@ -32,7 +32,7 @@
 
 ### Colab с NVIDIA GPU
 
-Скачайте `nf4_vs_fp4.ipynb` из GitHub и загрузите через **Файл → Открыть блокнот → Загрузить**. Для прямой ссылки Colab понадобится доступ к приватному репозиторию. В Colab выберите **Среда выполнения → Сменить среду выполнения → T4 GPU**, затем **Выполнить все**. Ноутбук сохранит `run-output/metrics.json` и `run-output/metrics.csv` и покажет ссылки для скачивания. Для CPU установите `DEVICE = "cpu"` в ячейке запуска.
+Откройте [ноутбук в Colab](https://colab.research.google.com/github/ggmaster913/nf4-vs-fp4-qlora/blob/main/nf4_vs_fp4.ipynb). В Colab выберите **Среда выполнения → Сменить среду выполнения → T4 GPU**, затем **Выполнить все**. Ноутбук сохранит `run-output/metrics.json` и `run-output/metrics.csv` и покажет ссылки для скачивания. Для CPU установите `DEVICE = "cpu"` в ячейке запуска.
 
 ### Локальный запуск
 
