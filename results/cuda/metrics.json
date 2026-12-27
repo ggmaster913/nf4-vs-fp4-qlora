@@ -1,0 +1,75 @@
+{
+  "config": {
+    "seed": 42,
+    "steps": 64,
+    "batch_size": 2,
+    "sequence_length": 96,
+    "validation_blocks": 96,
+    "learning_rate": 0.0002,
+    "lora_rank": 8,
+    "lora_alpha": 16
+  },
+  "model": {
+    "id": "EleutherAI/pythia-70m",
+    "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42"
+  },
+  "dataset": {
+    "id": "Salesforce/wikitext",
+    "config": "wikitext-2-raw-v1",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3"
+  },
+  "validation_target_tokens": 9120,
+  "train_sha256": "d1b94c91e25fc3442e27bf6cc92fffa46de8228152aeb11d6c41dc301fe03cd3",
+  "validation_sha256": "f014f003ddfc3d1cd8eba533ffc9a6ff88ec425249fc69075a8b2aae1b8080c6",
+  "environment": {
+    "separate_processes": true,
+    "backend": "cuda",
+    "device": "Tesla T4",
+    "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cuda_runtime": "13.0",
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "bitsandbytes": "0.49.2",
+      "transformers": "4.57.6",
+      "peft": "0.18.1",
+      "accelerate": "1.12.0",
+      "huggingface-hub": "0.36.2",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "runs": [
+    {
+      "quant_type": "nf4",
+      "initial_validation_loss": 5.0564834376176195,
+      "validation_loss": 4.433399786551793,
+      "validation_perplexity": 84.21725142560466,
+      "peak_cuda_allocated_mib": 375.080078125,
+      "peak_cuda_reserved_mib": 402.0,
+      "peak_cuda_allocated_bytes": 393299968,
+      "peak_cuda_reserved_bytes": 421527552,
+      "gpu_uuid_sha256": "823dae91fb67d18352b41a9623acca26cca787f7da2a5ddf163b1e0ec2cbef2f",
+      "initial_adapter_sha256": "a778b2e74e36159baa22d5431a5ab937129fd8cd11e5f0c6d9f4fd7a7b0556b5",
+      "packed_weights_mib": 9.0,
+      "quantized_linear_layers": 24,
+      "trainable_parameters": 393216,
+      "training_seconds": 3.0391037890000234
+    },
+    {
+      "quant_type": "fp4",
+      "initial_validation_loss": 5.1895187596480055,
+      "validation_loss": 4.562830771009128,
+      "validation_perplexity": 95.85443810319455,
+      "peak_cuda_allocated_mib": 375.080078125,
+      "peak_cuda_reserved_mib": 402.0,
+      "peak_cuda_allocated_bytes": 393299968,
+      "peak_cuda_reserved_bytes": 421527552,
+      "gpu_uuid_sha256": "823dae91fb67d18352b41a9623acca26cca787f7da2a5ddf163b1e0ec2cbef2f",
+      "initial_adapter_sha256": "a778b2e74e36159baa22d5431a5ab937129fd8cd11e5f0c6d9f4fd7a7b0556b5",
+      "packed_weights_mib": 9.0,
+      "quantized_linear_layers": 24,
+      "trainable_parameters": 393216,
+      "training_seconds": 3.1160394150000457
+    }
+  ]
+}
