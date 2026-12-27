@@ -6,8 +6,10 @@ import gc
 import hashlib
 import json
 import math
+import multiprocessing
 import platform
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -116,11 +118,23 @@ def validate(model, blocks, batch_size, device):
 
 def run_trial(quant_type, device, config, train, validation):
     cuda = device.type == "cuda"
+    if cuda:
+        torch.cuda.set_device(device)
+        torch.backends.cuda.matmul.allow_tf32 = False
+        props = torch.cuda.get_device_properties(device)
+        gpu_id = hashlib.sha256(str(props.uuid).encode()).hexdigest()
+    else:
+        torch.set_num_threads(4)
     gc.collect()
     if cuda:
         torch.cuda.empty_cache()
     model, layer_count, packed_bytes = build_model(quant_type, device, config)
+    if any(p.device != device for p in model.parameters()):
+        raise RuntimeError(f"Some parameters were not placed on {device}.")
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
+    adapter_hash = hashlib.sha256()
+    for parameter in trainable:
+        adapter_hash.update(parameter.detach().float().cpu().contiguous().numpy().tobytes())
     optimizer = torch.optim.AdamW(trainable, lr=config.learning_rate, weight_decay=0.0)
     initial_loss = validate(model, validation, config.batch_size, device)
 
@@ -142,8 +156,10 @@ def run_trial(quant_type, device, config, train, validation):
     if cuda:
         torch.cuda.synchronize(device)
     elapsed = time.perf_counter() - started
-    peak_alloc = torch.cuda.max_memory_allocated(device) / MIB if cuda else None
-    peak_reserved = torch.cuda.max_memory_reserved(device) / MIB if cuda else None
+    peak_alloc = torch.cuda.max_memory_allocated(device) if cuda else None
+    peak_reserved = torch.cuda.max_memory_reserved(device) if cuda else None
+    if cuda and not 0 < peak_alloc <= peak_reserved:
+        raise RuntimeError("Invalid CUDA memory peaks.")
     final_loss = validate(model, validation, config.batch_size, device)
     if not (math.isfinite(initial_loss) and math.isfinite(final_loss)):
         raise RuntimeError(f"Non-finite validation loss for {quant_type}.")
@@ -152,8 +168,12 @@ def run_trial(quant_type, device, config, train, validation):
         "initial_validation_loss": initial_loss,
         "validation_loss": final_loss,
         "validation_perplexity": math.exp(final_loss),
-        "peak_cuda_allocated_mib": peak_alloc,
-        "peak_cuda_reserved_mib": peak_reserved,
+        "peak_cuda_allocated_mib": peak_alloc / MIB if cuda else None,
+        "peak_cuda_reserved_mib": peak_reserved / MIB if cuda else None,
+        "peak_cuda_allocated_bytes": peak_alloc,
+        "peak_cuda_reserved_bytes": peak_reserved,
+        "gpu_uuid_sha256": gpu_id if cuda else None,
+        "initial_adapter_sha256": adapter_hash.hexdigest(),
         "packed_weights_mib": packed_bytes / MIB,
         "quantized_linear_layers": layer_count,
         "trainable_parameters": sum(parameter.numel() for parameter in trainable),
@@ -173,12 +193,16 @@ def run_experiment(output_dir, backend="auto", config=Config(), order=("nf4", "f
     device = torch.device("cuda:0" if backend == "cuda" else "cpu")
     if device.type == "cpu":
         torch.set_num_threads(4)
-    if device.type == "cuda":
-        torch.backends.cuda.matmul.allow_tf32 = False
     train, validation = prepare_data(config)
-    rows = [run_trial(q, device, config, train, validation) for q in order]
-    if len({(r["packed_weights_mib"], r["trainable_parameters"]) for r in rows}) != 1:
-        raise RuntimeError("The pair has different model or adapter sizes.")
+    rows = []
+    for q in order:
+        # A fresh process for each format isolates the CUDA caching allocator.
+        with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            rows.append(pool.submit(run_trial, q, device, config, train, validation).result())
+    for key in ("gpu_uuid_sha256", "initial_adapter_sha256", "packed_weights_mib",
+                "quantized_linear_layers", "trainable_parameters"):
+        if rows[0][key] != rows[1][key]:
+            raise RuntimeError(f"Pair mismatch: {key}")
     result = {
         "config": asdict(config),
         "model": {"id": MODEL, "revision": MODEL_REV},
@@ -187,6 +211,7 @@ def run_experiment(output_dir, backend="auto", config=Config(), order=("nf4", "f
         "train_sha256": hashlib.sha256(train.numpy().astype("<i8", copy=False).tobytes()).hexdigest(),
         "validation_sha256": hashlib.sha256(validation.numpy().astype("<i8", copy=False).tobytes()).hexdigest(),
         "environment": {
+            "separate_processes": True,
             "backend": device.type,
             "device": torch.cuda.get_device_name(device) if device.type == "cuda" else platform.machine(),
             "os": platform.platform(),
